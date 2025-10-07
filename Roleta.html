@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <title>Roleta</title>
+    <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+    <div class="container">
+        <div class="spinBtn" id="btn-start"> 
+            Spin          
+        </div>
+        <div class="wheel">
+            <div class="number" style="--i: 1; --clr:#35ec23;">
+                <span>5% desconto na loja toda</span>
+            </div>
+            <div class="number" style="--i: 2; --clr: #ff0000;">
+                <span>Sem prémio</span>
+            </div>
+            <div class="number" style="--i: 3; --clr: #35ec23;">
+                <span>100€</span>
+            </div>
+            <div class="number" style="--i: 4; --clr: #ff0000;">
+                <span>Sem prémio</span>
+            </div>
+            <div class="number" style="--i: 5;--clr:#bba328;">
+                <span>JACKPOT</span>
+            </div>
+            <div class="number" style="--i: 6; --clr: #ff0000;">
+                <span>Sem prémio</span>
+            </div>
+            <div class="number" style="--i: 7; --clr: #35ec23;">
+                <span>10% desconto em acessórios</span>
+            </div>
+            <div class="number" style="--i: 8; --clr: #ff0000;">
+                <span>Sem prémio</span>
+            </div>
+        </div>
+        <div class="footer">
+
+            <div id="timer" class="timer">
+                CLICK ON SPIN
+            </div>
+        </div>
+        <div id="premio">Resultado: </div>
+
+    </div>
+
+    <audio id="spin-sound" src="sons/roleta-267662.mp3"></audio>
+    <audio id="win-sound" src="sons/tada-234709.mp3"></audio>
+    <audio id="defeat-sound" src="sons/fail-234710.mp3"></audio>
+    <audio id="jackpot-sound" src="sons/winning-218995.mp3"></audio>
+
+
+
+    <script>
+        let wheel = document.querySelector('.wheel');
+        let spinBtn = document.querySelector('.spinBtn');
+        let premioDisplay = document.getElementById("premio");
+
+        let spinSound = document.getElementById("spin-sound");
+        let winSound = document.getElementById("win-sound");
+        let defeatSound = document.getElementById("defeat-sound");
+        let jackpotSound = document.getElementById("jackpot-sound");
+
+        const premios = [
+            "5% desconto na loja toda",
+            "Sem prémio",
+            "100€",
+            "Sem prémio",
+            "JACKPOT",
+            "Sem prémio",
+            "10% desconto em acessórios",
+            "Sem prémio"
+        ];
+
+        spinBtn.onclick = function () {
+            let rotation = Math.ceil(Math.random() * 3600);
+            spinSound.play();
+
+            wheel.style.transform = `rotate(${rotation}deg)`;
+
+            setTimeout(() => {
+                let finalAngle = rotation % 360;
+                let segmentAngle = 360 / premios.length;
+                let adjustedAngle = (360 - finalAngle + (segmentAngle / 2)) % 360;
+                let resultIndex = Math.floor(adjustedAngle / segmentAngle);
+
+                console.log("Ângulo final:", finalAngle);
+                console.log("Ângulo ajustado:", adjustedAngle);
+                console.log("Índice calculado:", resultIndex);
+
+                let resultText = premios[resultIndex];
+
+                if (resultText == "5% desconto na loja toda" || resultText == "100€" || resultText == "10% desconto em acessórios") {
+                    winSound.play();
+                } else if (resultText == "JACKPOT") {
+                    jackpotSound.play();
+                } else if (resultText == "Sem prémio") {
+                    defeatSound.play();
+                }
+
+
+                premioDisplay.innerText = `Resultado: ${resultText}`;
+
+            }, 5000);
+        };
+
+
+
+
+        // TEMPORIZADOR
+
+        let storedTime = localStorage.getItem("countdownEnd");
+        const spinButton = document.getElementById("btn-start");
+        const timerDisplay = document.getElementById("timer");
+
+        function startCountdown() {
+            let now = new Date().getTime();
+            let countdownTime = now + (30 * 1000);
+            localStorage.setItem("countdownEnd", countdownTime);
+            updateCountdown();
+        }
+
+        function updateCountdown() {
+            let countdownEnd = localStorage.getItem("countdownEnd");
+            if (!countdownEnd) return;
+
+            let interval = setInterval(() => {
+                let now = new Date().getTime();
+                let remainingTime = countdownEnd - now;
+
+                if (remainingTime <= 0) {
+                    clearInterval(interval);
+                    localStorage.removeItem("countdownEnd");
+                    spinButton.style.pointerEvents = "auto";
+                    timerDisplay.innerText = "CLICK ON SPIN";
+                } else {
+                    spinButton.style.pointerEvents = "none";
+                    let days = Math.floor(remainingTime / (1000 * 60 * 60 * 24));
+                    let hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    let minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+                    let seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+                    timerDisplay.innerText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+                }
+            }, 1000);
+        }
+
+        if (storedTime) {
+            updateCountdown();
+        } else {
+            spinButton.style.pointerEvents = "auto";
+        }
+
+        spinButton.addEventListener("click", () => {
+            if (!localStorage.getItem("countdownEnd")) {
+                startCountdown();
+            }
+        });
+       
+
+
+    </script>
+
+
+   
+
+</body>
+</html>
